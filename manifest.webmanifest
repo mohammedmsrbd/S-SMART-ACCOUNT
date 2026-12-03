@@ -1,3 +1,4 @@
+
 {
   "name": "S SMART ACCOUNT",
   "short_name": "S SMART",
@@ -5,5 +6,13 @@
   "display": "standalone",
   "background_color": "#f4f7f5",
   "theme_color": "#123c35",
-  "lang": "bn"
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
