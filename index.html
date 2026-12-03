@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c35">
+<title>S SMART ACCOUNT</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--green:#123c35;--mint:#eaf5ef;--line:#dce7e1;--ink:#172b25;--muted:#66766f;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:var(--green);color:white;padding:20px 16px 16px}header h1{margin:0;font-size:23px;letter-spacing:.5px}header p{margin:4px 0 0;color:#cfe3d9;font-size:13px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px;background:white;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:10px 13px;background:#edf3ef;color:var(--green);font-weight:650}
+nav button.active{background:var(--green);color:white}
+main{max-width:900px;margin:auto;padding:14px}.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #123c3508}
+h2{font-size:18px;margin:0 0 12px;color:var(--green)}h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--mint);border-radius:12px;padding:12px}.stat small{color:var(--muted)}.stat b{display:block;font-size:20px;margin-top:4px}
+label{display:block;font-size:13px;font-weight:650;margin:9px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;background:white;font:inherit;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button.action{border:0;border-radius:9px;background:var(--green);color:white;padding:11px 14px;font-weight:700;margin-top:10px}
+button.secondary{background:#eaf2ed;color:var(--green)}button.danger{background:#fff0ee;color:var(--red)}
+button.tiny{padding:7px 9px;margin:3px;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.item{border-top:1px solid var(--line);padding:11px 0}.item:first-child{border-top:0}
+.item strong{display:block}.muted{color:var(--muted);font-size:12px}.amount{font-weight:750;color:var(--green)}
+.empty{padding:18px;text-align:center;color:var(--muted)}
+.notice{font-size:12px;color:var(--muted);line-height:1.55}
+.hidden{display:none!important}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+@media print{header,nav,.no-print,button{display:none!important}body{background:white}main{max-width:none;padding:0}.panel{display:none!important}.panel.printing{display:block!important}.card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<header><h1>S SMART ACCOUNT</h1><p>আপনার ব্যক্তিগত হিসাব ব্যবস্থাপনা</p></header>
+<nav class="no-print">
+<button class="active" data-tab="home">ড্যাশবোর্ড</button>
+<button data-tab="transactions">হিসাব যোগ</button>
+<button data-tab="people">নাম ও হিসাব</button>
+<button data-tab="contacts">তথ্য সংরক্ষণ</button>
+<button data-tab="recycle">রিসাইকেল</button>
+<button data-tab="backup">ব্যাকআপ</button>
+</nav>
+<main>
+<section id="home" class="panel active">
+<div class="grid">
+<div class="stat"><small>মোট জমা</small><b id="sumIn">0</b></div>
+<div class="stat"><small>মোট উত্তোলন</small><b id="sumOut">0</b></div>
+<div class="stat"><small>মোট পাওনাদার</small><b id="sumReceivable">0</b></div>
+<div class="stat"><small>মোট দেনাদার</small><b id="sumPayable">0</b></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>দ্রুত কাজ</h2><div class="actions">
+<button class="action" onclick="showTab('transactions')">＋ নতুন হিসাব</button>
+<button class="action secondary" onclick="showTab('people')">নাম যোগ করুন</button>
+<button class="action secondary" onclick="printAll()">সব হিসাব PDF / প্রিন্ট</button>
+</div></div>
+<div class="card"><h2>সাম্প্রতিক হিসাব</h2><div id="recent"></div></div>
+</section>
+
+<section id="transactions" class="panel">
+<div class="card">
+<h2>নতুন হিসাব যোগ করুন</h2>
+<div class="formgrid">
+<div><label>তারিখ</label><input type="date" id="date"></div>
+<div><label>নাম</label><select id="personSelect"></select></div>
+<div><label>হিসাবের ধরন</label><select id="type"><option>পাওনাদার</option><option>দেনাদার</option><option>জমা</option><option>উত্তোলন</option><option>বাকি</option></select></div>
+<div><label>টাকা / রিয়াল</label><select id="currency"><option value="৳">বাংলাদেশি টাকা (৳)</option><option value="ر.س">সৌদি রিয়াল (ر.س)</option></select></div>
+<div><label>পরিমাণ</label><input type="number" id="amount" min="0" step="0.01" placeholder="0.00"></div>
+<div><label>বিবরণ</label><textarea id="description" placeholder="হিসাবের বিস্তারিত লিখুন"></textarea></div>
+</div>
+<button class="action" onclick="addTransaction()">হিসাব সংরক্ষণ</button>
+<p class="notice">প্রতিটি হিসাব এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে।</p>
+</div>
+</section>
+
+<section id="people" class="panel">
+<div class="card"><h2>নাম এড / মুছুন</h2>
+<label>নতুন ব্যক্তির নাম</label><input id="newPerson" placeholder="নাম লিখুন">
+<button class="action" onclick="addPerson()">নাম যোগ করুন</button>
+<label>নাম খুঁজুন</label><input id="personSearch" placeholder="নাম লিখে খুঁজুন" oninput="renderPeople()">
+<div id="peopleList"></div>
+</div>
+<div class="card"><h2>ব্যক্তির হিসাব</h2><div id="personLedger" class="empty">উপরের তালিকা থেকে একটি নাম নির্বাচন করুন।</div></div>
+</section>
+
+<section id="contacts" class="panel">
+<div class="card"><h2>CONTACT & PASSWORD BOOK</h2>
+<input type="hidden" id="contactId">
+<div class="formgrid">
+<div><label>নাম</label><input id="cName"></div>
+<div><label>মোবাইল নম্বর</label><input id="cMobile" inputmode="tel"></div>
+<div><label>ই-মেইল</label><input id="cEmail" type="email"></div>
+<div><label>ইউজার নাম</label><input id="cUser"></div>
+<div><label>পাসওয়ার্ড</label><input id="cPass" type="password"></div>
+<div><label>বিবরণ</label><textarea id="cDesc"></textarea></div>
+</div>
+<button class="action" onclick="saveContact()">তথ্য সংরক্ষণ</button>
+<button class="action secondary" onclick="clearContact()">নতুন তথ্য</button>
+<label>নাম খুঁজুন</label><input id="contactSearch" oninput="renderContacts()" placeholder="নাম লিখুন">
+<div id="contactList"></div>
+<p class="notice">সতর্কতা: এই তালিকায় পাসওয়ার্ড রাখলে ফোনে স্ক্রিন লক ব্যবহার করুন এবং নিয়মিত ব্যাকআপ নিন। সংবেদনশীল পাসওয়ার্ডের জন্য আলাদা বিশ্বস্ত পাসওয়ার্ড ম্যানেজার বেশি নিরাপদ।</p>
+</div>
+</section>
+
+<section id="recycle" class="panel">
+<div class="card"><h2>রিসাইকেল বিন</h2><p class="notice">মুছে ফেলা নাম, হিসাব ও যোগাযোগের তথ্য এখানে থাকবে। চাইলে পুনরুদ্ধার করতে পারবেন।</p><div id="recycleList"></div></div>
+</section>
+
+<section id="backup" class="panel">
+<div class="card"><h2>ব্যাকআপ ও পুনরুদ্ধার</h2>
+<p>আপনার হিসাবের ডেটা JSON ফাইল হিসেবে ডাউনলোড করে নিরাপদে রাখুন। অন্য ডিভাইসে এই ফাইল থেকে পুনরুদ্ধার করা যাবে।</p>
+<button class="action" onclick="exportData()">ব্যাকআপ ডাউনলোড</button>
+<label>ব্যাকআপ ফাইল থেকে পুনরুদ্ধার</label><input type="file" id="importFile" accept=".json,application/json">
+<button class="action secondary" onclick="importData()">ডেটা পুনরুদ্ধার</button>
+<hr><h3>সব হিসাব PDF / প্রিন্ট</h3><button class="action" onclick="printAll()">PDF / প্রিন্ট করুন</button>
+<p class="notice">PDF তৈরির জন্য প্রিন্ট উইন্ডোতে “Save as PDF” নির্বাচন করুন।</p>
+</div>
+</section>
+</main>
+<script>
+const KEY='ssmartaccount_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"people":[],"transactions":[],"contacts":[],"trash":[]}');
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n,c){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' '+(c||'৳')}
+function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('date').value=new Date().toISOString().slice(0,10);
+function addPerson(){let n=$('newPerson').value.trim();if(!n)return alert('নাম লিখুন');if(db.people.some(p=>p.name.toLowerCase()===n.toLowerCase()))return alert('এই নাম আগে থেকেই আছে');db.people.push({id:crypto.randomUUID(),name:n});$('newPerson').value='';save()}
+function addTransaction(){let personId=$('personSelect').value,amount=Number($('amount').value);if(!personId)return alert('আগে নাম যোগ করুন');if(!(amount>0))return alert('সঠিক পরিমাণ লিখুন');db.transactions.push({id:crypto.randomUUID(),date:$('date').value,type:$('type').value,personId,currency:$('currency').value,amount,description:$('description').value.trim()});$('amount').value='';$('description').value='';save();alert('হিসাব সংরক্ষণ হয়েছে')}
+function trash(kind,obj){db.trash.push({kind,obj,deletedAt:new Date().toISOString()});}
+function deletePerson(id){if(!confirm('নামটি ও তার সব হিসাব রিসাইকেলে পাঠাবেন?'))return;let p=db.people.find(x=>x.id===id);if(p)trash('person',p);db.people=db.people.filter(x=>x.id!==id);db.transactions.filter(t=>t.personId===id).forEach(t=>trash('transaction',t));db.transactions=db.transactions.filter(t=>t.personId!==id);save()}
+function deleteTx(id){let t=db.transactions.find(x=>x.id===id);if(t)trash('transaction',t);db.transactions=db.transactions.filter(x=>x.id!==id);save()}
+function renderPeople(){let q=$('personSearch').value.toLowerCase();$('peopleList').innerHTML=db.people.filter(p=>p.name.toLowerCase().includes(q)).map(p=>`<div class="item"><div class="actions"><button class="action tiny" onclick="viewPerson('${p.id}')">${esc(p.name)} — হিসাব দেখুন</button><button class="action danger tiny" onclick="deletePerson('${p.id}')">মুছুন</button></div></div>`).join('')||'<div class="empty">কোনো নাম নেই</div>'}
+function viewPerson(id){let p=db.people.find(x=>x.id===id);if(!p)return;let ts=db.transactions.filter(t=>t.personId===id).sort((a,b)=>b.date.localeCompare(a.date));$('personLedger').innerHTML=`<h3>${esc(p.name)}</h3><div class="actions no-print"><button class="action tiny" onclick="printPerson('${id}')">এই ব্যক্তির PDF / প্রিন্ট</button></div>`+(ts.map(t=>txHtml(t,true)).join('')||'<div class="empty">এখনো কোনো হিসাব নেই</div>')}
+function txHtml(t,withDelete=false){let p=db.people.find(x=>x.id===t.personId);return `<div class="item"><strong>${esc(p?.name||'নাম নেই')} · ${esc(t.type)} <span class="amount">${money(t.amount,t.currency)}</span></strong><div class="muted">${esc(t.date)} · ${esc(t.description||'বিবরণ নেই')}</div>${withDelete?`<button class="action danger tiny no-print" onclick="deleteTx('${t.id}')">মুছুন</button>`:''}</div>`}
+function renderContacts(){let q=$('contactSearch').value.toLowerCase();$('contactList').innerHTML=db.contacts.filter(c=>c.name.toLowerCase().includes(q)).map(c=>`<div class="item"><strong>${esc(c.name)}</strong><div class="muted">${esc(c.mobile)} · ${esc(c.email)}</div><div class="muted">ইউজার: ${esc(c.user)} · পাসওয়ার্ড: ${c.pass?'••••••••':''}</div><div class="actions"><button class="action tiny secondary" onclick="editContact('${c.id}')">পরিবর্তন</button><button class="action tiny danger" onclick="deleteContact('${c.id}')">মুছুন</button><button class="action tiny secondary" onclick="showPass('${c.id}')">পাসওয়ার্ড দেখুন</button></div></div>`).join('')||'<div class="empty">কোনো তথ্য নেই</div>'}
+function clearContact(){['contactId','cName','cMobile','cEmail','cUser','cPass','cDesc'].forEach(id=>$(id).value='')}
+function saveContact(){let name=$('cName').value.trim();if(!name)return alert('নাম লিখুন');let id=$('contactId').value;let obj={id:id||crypto.randomUUID(),name,mobile:$('cMobile').value,email:$('cEmail').value,user:$('cUser').value,pass:$('cPass').value,desc:$('cDesc').value};if(id)db.contacts=db.contacts.map(c=>c.id===id?obj:c);else db.contacts.push(obj);clearContact();save()}
+function editContact(id){let c=db.contacts.find(x=>x.id===id);if(!c)return;$('contactId').value=c.id;$('cName').value=c.name;$('cMobile').value=c.mobile;$('cEmail').value=c.email;$('cUser').value=c.user;$('cPass').value=c.pass;$('cDesc').value=c.desc;window.scrollTo(0,0)}
+function deleteContact(id){let c=db.contacts.find(x=>x.id===id);if(c)trash('contact',c);db.contacts=db.contacts.filter(x=>x.id!==id);save()}
+function showPass(id){let c=db.contacts.find(x=>x.id===id);if(c)alert('পাসওয়ার্ড: '+(c.pass||'(নেই)'))}
+function restoreTrash(i){let x=db.trash[i];if(x.kind==='person'&&!db.people.some(p=>p.id===x.obj.id))db.people.push(x.obj);if(x.kind==='transaction'&&!db.transactions.some(t=>t.id===x.obj.id))db.transactions.push(x.obj);if(x.kind==='contact'&&!db.contacts.some(c=>c.id===x.obj.id))db.contacts.push(x.obj);db.trash.splice(i,1);save()}
+function permanentDelete(i){if(!confirm('স্থায়ীভাবে মুছে ফেলবেন?'))return;db.trash.splice(i,1);save()}
+function renderTrash(){$('recycleList').innerHTML=db.trash.map((x,i)=>`<div class="item"><strong>${esc(x.obj.name||x.obj.type||'হিসাব')} · ${esc(x.kind)}</strong><div class="muted">${esc(x.deletedAt.slice(0,10))}</div><div class="actions"><button class="action tiny" onclick="restoreTrash(${i})">পুনরুদ্ধার</button><button class="action danger tiny" onclick="permanentDelete(${i})">স্থায়ীভাবে মুছুন</button></div></div>`).join('')||'<div class="empty">রিসাইকেল বিন খালি</div>'}
+function renderAll(){ $('personSelect').innerHTML='<option value="">নাম নির্বাচন করুন</option>'+db.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');renderPeople();renderContacts();renderTrash();let sum=(type)=>db.transactions.filter(t=>t.type===type).reduce((a,t)=>a+t.amount,0);$('sumIn').textContent=sum('জমা').toLocaleString('en-US');$('sumOut').textContent=sum('উত্তোলন').toLocaleString('en-US');$('sumReceivable').textContent=sum('পাওনাদার').toLocaleString('en-US');$('sumPayable').textContent=sum('দেনাদার').toLocaleString('en-US');$('recent').innerHTML=db.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(t=>txHtml(t)).join('')||'<div class="empty">এখনো কোনো হিসাব নেই</div>'}
+function printPerson(id){let p=db.people.find(x=>x.id===id);let ts=db.transactions.filter(t=>t.personId===id).sort((a,b)=>a.date.localeCompare(b.date));printHtml('S SMART ACCOUNT — '+p.name,ts.map(t=>{let d=esc(t.date),ty=esc(t.type),am=money(t.amount,t.currency),de=esc(t.description);return `<tr><td>${d}</td><td>${ty}</td><td>${de}</td><td>${am}</td></tr>`}).join(''))}
+function printAll(){let ts=db.transactions.slice().sort((a,b)=>a.date.localeCompare(b.date));printHtml('S SMART ACCOUNT — সকল হিসাব',ts.map(t=>{let p=db.people.find(x=>x.id===t.personId);return `<tr><td>${esc(t.date)}</td><td>${esc(p?.name||'')}</td><td>${esc(t.type)}</td><td>${esc(t.description)}</td><td>${money(t.amount,t.currency)}</td></tr>`}).join(''))}
+function printHtml(title,rows){let w=window.open('','_blank');if(!w)return alert('পপ-আপ অনুমতি দিন');w.document.write(`<!doctype html><html lang="bn"><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;padding:24px}h2{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #777;padding:8px;text-align:left}th{background:#eee}@media print{button{display:none}}</style><h2>${esc(title)}</h2><p>তারিখ: ${new Date().toLocaleDateString('bn-BD')}</p><table><thead><tr><th>তারিখ</th>${title.includes('সকল')?'<th>নাম</th>':''}<th>ধরন</th><th>বিবরণ</th><th>পরিমাণ</th></tr></thead><tbody>${rows}</tbody></table><p>প্রস্তুতকারক: S SMART ACCOUNT</p><button onclick="print()">PDF / প্রিন্ট</button></html>`);w.document.close()}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='S-SMART-ACCOUNT-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(){let f=$('importFile').files[0];if(!f)return alert('আগে ব্যাকআপ ফাইল নির্বাচন করুন');let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.people||!x.transactions||!x.contacts||!x.trash)throw 0;if(!confirm('বর্তমান ডেটা প্রতিস্থাপন করে ব্যাকআপ বসাবেন?'))return;db=x;save();alert('ডেটা পুনরুদ্ধার হয়েছে')}catch(e){alert('ফাইলটি সঠিক ব্যাকআপ নয়')}};r.readAsText(f)}
+renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

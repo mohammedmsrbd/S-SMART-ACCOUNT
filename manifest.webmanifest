@@ -1,0 +1,9 @@
+{
+  "name": "S SMART ACCOUNT",
+  "short_name": "S SMART",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#123c35",
+  "lang": "bn"
+}
